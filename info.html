@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Info — Home Sensors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #FAF9F7;
+            --bg-secondary: #F3F1ED;
+            --bg-tertiary: #ECEAE5;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6B6B6B;
+            --text-tertiary: #9A9A9A;
+            --accent-warm: #C4A574;
+            --accent-sage: #8FA684;
+            --accent-sky: #7A9BB8;
+            --accent-coral: #C08B7C;
+            --border: rgba(26, 26, 26, 0.08);
+            --shadow: rgba(0, 0, 0, 0.06);
+            --font-display: 'Cormorant', serif;
+            --font-body: 'Outfit', sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1A1A1A;
+            --bg-secondary: #141414;
+            --bg-tertiary: #222222;
+            --text-primary: #F0F0F0;
+            --text-secondary: #A0A0A0;
+            --text-tertiary: #6B6B6B;
+            --accent-warm: #D4B584;
+            --accent-sage: #9FB694;
+            --accent-sky: #8AABC8;
+            --accent-coral: #D09B8C;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            min-height: 100%;
+            font-family: var(--font-body);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            z-index: 1000;
+        }
+
+        .container {
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+            text-decoration: none;
+            color: var(--text-primary);
+        }
+
+        .back-link {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .back-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Page title */
+        .page-title {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .page-title h1 {
+            font-family: var(--font-display);
+            font-size: 1.8rem;
+            font-weight: 300;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .page-title p {
+            font-size: 0.7rem;
+            font-weight: 400;
+            color: var(--text-tertiary);
+            letter-spacing: 0.05em;
+        }
+
+        /* Hero card */
+        .hero-card {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 16px;
+        }
+
+        .hero-content {
+            padding: 16px 20px;
+        }
+
+        .hero-label {
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            color: var(--accent-warm);
+            margin-bottom: 6px;
+        }
+
+        .hero-title {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .hero-description {
+            font-size: 0.75rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.7;
+            margin-bottom: 16px;
+        }
+
+        .specs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .spec-item {
+            background: var(--bg-primary);
+            padding: 10px 12px;
+        }
+
+        .spec-label {
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 2px;
+        }
+
+        .spec-value {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 400;
+            color: var(--text-primary);
+        }
+
+        /* Section header */
+        .section-header {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin: 24px 0 12px 0;
+            padding-left: 4px;
+        }
+
+        /* Sensor cards grid */
+        .sensors-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1px;
+            background: var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .sensor-card {
+            background: var(--bg-tertiary);
+            padding: 16px 20px;
+            display: flex;
+            align-items: flex-start;
+            gap: 16px;
+            transition: background 0.3s ease;
+        }
+
+        .sensor-card:hover {
+            background: var(--bg-secondary);
+        }
+
+        .sensor-icon {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--bg-primary);
+            border-radius: 8px;
+            flex-shrink: 0;
+        }
+
+        .sensor-icon svg {
+            width: 20px;
+            height: 20px;
+            stroke-width: 1.3;
+        }
+
+        .sensor-icon.indoor svg { color: var(--accent-sage); }
+        .sensor-icon.outdoor svg { color: var(--accent-sky); }
+        .sensor-icon.energy svg { color: var(--accent-warm); }
+
+        .sensor-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .sensor-category {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+        }
+
+        .sensor-category.indoor { color: var(--accent-sage); }
+        .sensor-category.outdoor { color: var(--accent-sky); }
+        .sensor-category.energy { color: var(--accent-warm); }
+
+        .sensor-name {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 400;
+            color: var(--text-primary);
+            margin-bottom: 4px;
+        }
+
+        .sensor-description {
+            font-size: 0.7rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+            line-height: 1.6;
+            margin-bottom: 10px;
+        }
+
+        .sensor-metrics {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .metric-tag {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+            padding: 4px 8px;
+            background: var(--bg-primary);
+            border-radius: 4px;
+            color: var(--text-tertiary);
+        }
+
+        /* Footer */
+        footer {
+            padding-top: 16px;
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .footer-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-link {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Desktop: centered card layout */
+        @media (min-width: 581px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .container {
+                min-height: auto;
+                border-radius: 16px;
+                box-shadow: 0 4px 24px var(--shadow);
+                padding: 28px 32px;
+                max-width: 540px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .hero-image {
+                height: 200px;
+            }
+
+            footer {
+                padding-top: 20px;
+                margin-top: 24px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="logo">home</a>
+            <a href="/" class="back-link">Back</a>
+        </header>
+
+        <main>
+            <div class="page-title">
+                <h1>System Overview</h1>
+                <p>Hardware and sensors powering this dashboard</p>
+            </div>
+
+            <!-- Hero: Home Assistant Yellow -->
+            <div class="hero-card">
+                <div class="hero-content">
+                    <p class="hero-label">Central Hub</p>
+                    <h2 class="hero-title">Home Assistant Yellow</h2>
+                    <p class="hero-description">
+                        The brain of the system. A dedicated Raspberry Pi Compute Module 5 device designed for running Home Assistant, aggregating data from all sensors into a unified monitoring interface.
+                    </p>
+                    <div class="specs-grid">
+                        <div class="spec-item">
+                            <p class="spec-label">Platform</p>
+                            <p class="spec-value">Raspberry Pi CM5</p>
+                        </div>
+                        <div class="spec-item">
+                            <p class="spec-label">OS</p>
+                            <p class="spec-value">Home Assistant OS</p>
+                        </div>
+                        <div class="spec-item">
+                            <p class="spec-label">Connectivity</p>
+                            <p class="spec-value">Zigbee, BT, WiFi</p>
+                        </div>
+                        <div class="spec-item">
+                            <p class="spec-label">Power</p>
+                            <p class="spec-value">PoE / USB-C</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sensors section -->
+            <p class="section-header">Data Sources</p>
+
+            <div class="sensors-grid">
+                <!-- Aranet4 -->
+                <div class="sensor-card">
+                    <div class="sensor-icon indoor">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+                        </svg>
+                    </div>
+                    <div class="sensor-info">
+                        <p class="sensor-category indoor">Indoor Climate</p>
+                        <h3 class="sensor-name">Aranet4 HOME</h3>
+                        <p class="sensor-description">
+                            High-precision air quality monitor tracking CO2 concentration, temperature, humidity, and atmospheric pressure indoors.
+                        </p>
+                        <div class="sensor-metrics">
+                            <span class="metric-tag">CO2</span>
+                            <span class="metric-tag">Temperature</span>
+                            <span class="metric-tag">Humidity</span>
+                            <span class="metric-tag">Pressure</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SwitchBot -->
+                <div class="sensor-card">
+                    <div class="sensor-icon outdoor">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                        </svg>
+                    </div>
+                    <div class="sensor-info">
+                        <p class="sensor-category outdoor">Outdoor Climate</p>
+                        <h3 class="sensor-name">SwitchBot Meter</h3>
+                        <p class="sensor-description">
+                            Compact wireless thermometer for outdoor temperature and humidity monitoring via Bluetooth with excellent battery life.
+                        </p>
+                        <div class="sensor-metrics">
+                            <span class="metric-tag">Temperature</span>
+                            <span class="metric-tag">Humidity</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SolaX -->
+                <div class="sensor-card">
+                    <div class="sensor-icon energy">
+                        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                        </svg>
+                    </div>
+                    <div class="sensor-info">
+                        <p class="sensor-category energy">Energy</p>
+                        <h3 class="sensor-name">SolaX Hybrid Inverter</h3>
+                        <p class="sensor-description">
+                            Solar hybrid inverter providing real-time data on solar generation, battery storage levels, and grid power consumption.
+                        </p>
+                        <div class="sensor-metrics">
+                            <span class="metric-tag">Solar W</span>
+                            <span class="metric-tag">Battery %</span>
+                            <span class="metric-tag">Grid kWh</span>
+                            <span class="metric-tag">Load W</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <nav class="footer-nav">
+                <a href="/" class="footer-link">Dashboard</a>
+                <a href="/history" class="footer-link">History</a>
+            </nav>
+        </footer>
+    </div>
+
+    <script>
+        // Initialize theme from localStorage
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+    </script>
+</body>
+</html>

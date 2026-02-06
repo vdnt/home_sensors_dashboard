@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home — Sensors</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #FAF9F7;
+            --bg-secondary: #F3F1ED;
+            --bg-tertiary: #ECEAE5;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6B6B6B;
+            --text-tertiary: #9A9A9A;
+            --accent-warm: #C4A574;
+            --accent-sage: #8FA684;
+            --accent-sky: #7A9BB8;
+            --accent-coral: #C08B7C;
+            --border: rgba(26, 26, 26, 0.08);
+            --shadow: rgba(0, 0, 0, 0.06);
+            --font-display: 'Cormorant', serif;
+            --font-body: 'Outfit', sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1A1A1A;
+            --bg-secondary: #141414;
+            --bg-tertiary: #222222;
+            --text-primary: #F0F0F0;
+            --text-secondary: #A0A0A0;
+            --text-tertiary: #6B6B6B;
+            --accent-warm: #D4B584;
+            --accent-sage: #9FB694;
+            --accent-sky: #8AABC8;
+            --accent-coral: #D09B8C;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: rgba(0, 0, 0, 0.3);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            min-height: 100%;
+            font-family: var(--font-body);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            z-index: 1000;
+        }
+
+        .container {
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        .timestamp {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .timestamp-date {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .timestamp-time {
+            font-family: var(--font-display);
+            font-size: 0.95rem;
+            font-weight: 300;
+            color: var(--text-secondary);
+        }
+
+        .section {
+            margin-bottom: 16px;
+        }
+
+        .section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 6px;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1px;
+            background-color: var(--border);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .stat-card {
+            background-color: var(--bg-primary);
+            padding: 12px 14px;
+            transition: background-color 0.3s ease;
+        }
+
+        .stat-card:hover {
+            background-color: var(--bg-tertiary);
+        }
+
+        .stat-card.updating .value-num {
+            opacity: 0.5;
+        }
+
+        .stat-header {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 6px;
+        }
+
+        .stat-icon {
+            width: 16px;
+            height: 16px;
+            stroke-width: 1.3;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .stat-card[data-sensor="temperature_inside"] .stat-icon { stroke: var(--accent-coral); }
+        .stat-card[data-sensor="humidity_inside"] .stat-icon { stroke: var(--accent-sky); }
+        .stat-card[data-sensor="temperature_outside"] .stat-icon { stroke: #A67C6D; }
+        .stat-card[data-sensor="humidity_outside"] .stat-icon { stroke: #6A8FA3; }
+        .stat-card[data-sensor="solar"] .stat-icon { stroke: var(--accent-warm); }
+        .stat-card[data-sensor="electricity"] .stat-icon { stroke: var(--accent-sage); }
+        .stat-card[data-sensor="air_quality"] .stat-icon { stroke: var(--accent-sky); }
+
+        /* Air quality status indicator */
+        .air-status {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.05em;
+            text-transform: uppercase;
+        }
+
+        .air-status.good {
+            background-color: rgba(143, 166, 132, 0.15);
+            color: var(--accent-sage);
+        }
+
+        .air-status.warning {
+            background-color: rgba(196, 165, 116, 0.15);
+            color: var(--accent-warm);
+        }
+
+        .air-status.critical {
+            background-color: rgba(192, 139, 124, 0.15);
+            color: var(--accent-coral);
+        }
+
+        [data-theme="dark"] .air-status.good {
+            background-color: rgba(159, 182, 148, 0.2);
+        }
+
+        [data-theme="dark"] .air-status.warning {
+            background-color: rgba(212, 181, 132, 0.2);
+        }
+
+        [data-theme="dark"] .air-status.critical {
+            background-color: rgba(208, 155, 140, 0.2);
+        }
+
+        [data-theme="dark"] .stat-card[data-sensor="temperature_outside"] .stat-icon { stroke: #B68C7D; }
+        [data-theme="dark"] .stat-card[data-sensor="humidity_outside"] .stat-icon { stroke: #7A9FB3; }
+
+        .stat-label {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .stat-value {
+            font-family: var(--font-display);
+            font-size: 1.7rem;
+            font-weight: 300;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+
+        .stat-unit {
+            font-size: 0.4em;
+            font-weight: 400;
+            color: var(--text-secondary);
+            margin-left: 1px;
+            vertical-align: super;
+        }
+
+        .value-num {
+            transition: opacity 0.3s ease;
+        }
+
+        .stat-meta {
+            margin-top: 2px;
+        }
+
+        .stat-trend {
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+            font-weight: 400;
+        }
+
+        footer {
+            padding-top: 16px;
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .footer-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            background-color: var(--accent-sage);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.disconnected {
+            background-color: var(--accent-coral);
+        }
+
+        .status-dot.partial {
+            background-color: var(--accent-warm);
+        }
+
+        .footer-nav {
+            display: flex;
+            gap: 20px;
+        }
+
+        .footer-link {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            text-decoration: none;
+            transition: color 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border: none;
+            font-family: inherit;
+        }
+
+        .footer-link:hover {
+            color: var(--text-primary);
+        }
+
+        /* Settings Modal */
+        .settings-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .settings-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .settings-modal {
+            background-color: var(--bg-primary);
+            border-radius: 12px;
+            padding: 24px 28px;
+            width: 100%;
+            max-width: 320px;
+            box-shadow: 0 8px 32px var(--shadow);
+            transform: translateY(10px);
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+
+        .settings-overlay.active .settings-modal {
+            transform: translateY(0);
+        }
+
+        .settings-title {
+            font-family: var(--font-display);
+            font-size: 1.2rem;
+            font-weight: 300;
+            margin-bottom: 20px;
+        }
+
+        .settings-option {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .settings-option:last-child {
+            border-bottom: none;
+        }
+
+        .settings-label {
+            font-size: 0.75rem;
+            font-weight: 400;
+            color: var(--text-secondary);
+        }
+
+        /* Toggle Switch */
+        .toggle {
+            position: relative;
+            width: 44px;
+            height: 24px;
+            background-color: var(--bg-tertiary);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .toggle.active {
+            background-color: var(--accent-sage);
+        }
+
+        .toggle-knob {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            width: 20px;
+            height: 20px;
+            background-color: var(--bg-primary);
+            border-radius: 50%;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+            transition: transform 0.2s ease, background-color 0.3s ease;
+        }
+
+        .toggle.active .toggle-knob {
+            transform: translateX(20px);
+        }
+
+        .settings-close {
+            margin-top: 20px;
+            width: 100%;
+            padding: 10px;
+            background-color: var(--bg-tertiary);
+            border: none;
+            border-radius: 6px;
+            font-family: var(--font-body);
+            font-size: 0.7rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .settings-close:hover {
+            background-color: var(--border);
+            color: var(--text-primary);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Desktop: centered card layout */
+        @media (min-width: 581px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .container {
+                min-height: auto;
+                border-radius: 16px;
+                box-shadow: 0 4px 24px var(--shadow);
+                padding: 28px 32px;
+                max-width: 540px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .timestamp {
+                gap: 12px;
+            }
+
+            .timestamp-date {
+                font-size: 0.65rem;
+            }
+
+            .timestamp-time {
+                font-size: 1rem;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+
+            .section-header {
+                font-size: 0.55rem;
+                margin-bottom: 8px;
+            }
+
+            .stat-card {
+                padding: 16px 20px;
+            }
+
+            .stat-value {
+                font-size: 2rem;
+            }
+
+            footer {
+                padding-top: 20px;
+                margin-top: 24px;
+            }
+
+            .footer-status {
+                font-size: 0.65rem;
+            }
+
+            .footer-nav {
+                gap: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">home</div>
+            <div class="timestamp">
+                <div class="timestamp-date" id="current-date">Jan 24, 2026</div>
+                <div class="timestamp-time" id="current-time">14:32</div>
+            </div>
+        </header>
+
+        <div class="section">
+            <p class="section-header">Air</p>
+            <div class="stats-grid" style="grid-template-columns: 1fr;">
+                <div class="stat-card" data-sensor="air_quality">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M6 12 Q10 8 16 12 Q22 16 26 12" stroke-linecap="round" fill="none"/>
+                            <path d="M6 18 Q10 14 16 18 Q22 22 26 18" stroke-linecap="round" fill="none"/>
+                            <path d="M6 24 Q10 20 16 24 Q22 28 26 24" stroke-linecap="round" fill="none"/>
+                        </svg>
+                        <div class="stat-label">CO₂</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">ppm</span></div>
+                    <div class="stat-meta"><span class="air-status">Loading...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Inside</p>
+            <div class="stats-grid">
+                <div class="stat-card" data-sensor="temperature_inside">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M16 4 L16 20" stroke-linecap="round"/>
+                            <circle cx="16" cy="24" r="5"/>
+                            <path d="M12 8 L12 18 Q12 22 16 24 Q20 22 20 18 L20 8 Q20 4 16 4 Q12 4 12 8" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="stat-label">Temperature</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">°C</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+
+                <div class="stat-card" data-sensor="humidity_inside">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M16 4 Q8 14 8 20 Q8 26 16 28 Q24 26 24 20 Q24 14 16 4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 18 Q12 20 14 22" stroke-linecap="round"/>
+                        </svg>
+                        <div class="stat-label">Humidity</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">%</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Outside</p>
+            <div class="stats-grid">
+                <div class="stat-card" data-sensor="temperature_outside">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M16 4 L16 20" stroke-linecap="round"/>
+                            <circle cx="16" cy="24" r="5"/>
+                            <path d="M12 8 L12 18 Q12 22 16 24 Q20 22 20 18 L20 8 Q20 4 16 4 Q12 4 12 8" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="stat-label">Temperature</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">°C</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+
+                <div class="stat-card" data-sensor="humidity_outside">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M16 4 Q8 14 8 20 Q8 26 16 28 Q24 26 24 20 Q24 14 16 4" stroke-linecap="round" stroke-linejoin="round"/>
+                            <path d="M14 18 Q12 20 14 22" stroke-linecap="round"/>
+                        </svg>
+                        <div class="stat-label">Humidity</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">%</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Energy</p>
+            <div class="stats-grid">
+                <div class="stat-card" data-sensor="solar">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <circle cx="16" cy="16" r="6"/>
+                            <path d="M16 4 L16 7" stroke-linecap="round"/>
+                            <path d="M16 25 L16 28" stroke-linecap="round"/>
+                            <path d="M4 16 L7 16" stroke-linecap="round"/>
+                            <path d="M25 16 L28 16" stroke-linecap="round"/>
+                            <path d="M7.5 7.5 L9.6 9.6" stroke-linecap="round"/>
+                            <path d="M22.4 22.4 L24.5 24.5" stroke-linecap="round"/>
+                            <path d="M7.5 24.5 L9.6 22.4" stroke-linecap="round"/>
+                            <path d="M22.4 9.6 L24.5 7.5" stroke-linecap="round"/>
+                        </svg>
+                        <div class="stat-label">Solar</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">kWh</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+
+                <div class="stat-card" data-sensor="electricity">
+                    <div class="stat-header">
+                        <svg class="stat-icon" viewBox="0 0 32 32">
+                            <path d="M18 4 L10 16 L15 16 L14 28 L22 16 L17 16 L18 4" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                        <div class="stat-label">Consumed</div>
+                    </div>
+                    <div class="stat-value"><span class="value-num">--</span><span class="stat-unit">kWh</span></div>
+                    <div class="stat-meta"><span class="stat-trend">Loading...</span></div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Connecting...</span>
+            </div>
+            <nav class="footer-nav">
+                <a href="/history" class="footer-link">History</a>
+                <a href="/info" class="footer-link">Info</a>
+                <button class="footer-link" id="settings-btn">Settings</button>
+            </nav>
+        </footer>
+    </div>
+
+    <!-- Settings Modal -->
+    <div class="settings-overlay" id="settings-overlay">
+        <div class="settings-modal">
+            <div class="settings-title">Settings</div>
+
+            <div class="settings-option">
+                <span class="settings-label">Dark Mode</span>
+                <div class="toggle" id="dark-mode-toggle">
+                    <div class="toggle-knob"></div>
+                </div>
+            </div>
+
+            <button class="settings-close" id="settings-close">Close</button>
+        </div>
+    </div>
+
+    <script>
+        const REFRESH_INTERVAL = 30000;
+
+        // Theme management
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+            localStorage.setItem('theme', theme);
+
+            const toggle = document.getElementById('dark-mode-toggle');
+            if (theme === 'dark') {
+                toggle.classList.add('active');
+            } else {
+                toggle.classList.remove('active');
+            }
+        }
+
+        function toggleTheme() {
+            const currentTheme = document.documentElement.getAttribute('data-theme');
+            const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
+            setTheme(newTheme);
+        }
+
+        // Initialize theme from localStorage
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+
+        // Settings modal
+        const settingsBtn = document.getElementById('settings-btn');
+        const settingsOverlay = document.getElementById('settings-overlay');
+        const settingsClose = document.getElementById('settings-close');
+        const darkModeToggle = document.getElementById('dark-mode-toggle');
+
+        settingsBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            settingsOverlay.classList.add('active');
+        });
+
+        settingsClose.addEventListener('click', () => {
+            settingsOverlay.classList.remove('active');
+        });
+
+        settingsOverlay.addEventListener('click', (e) => {
+            if (e.target === settingsOverlay) {
+                settingsOverlay.classList.remove('active');
+            }
+        });
+
+        darkModeToggle.addEventListener('click', toggleTheme);
+
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent = now.toLocaleTimeString('en-US', {
+                hour: '2-digit',
+                minute: '2-digit',
+                hour12: false
+            });
+            document.getElementById('current-date').textContent = now.toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+                year: 'numeric'
+            });
+        }
+
+        function updateStatus(status) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+            dot.classList.remove('disconnected', 'partial');
+
+            if (status === 'ok') {
+                text.textContent = 'All sensors online';
+            } else if (status === 'partial') {
+                dot.classList.add('partial');
+                text.textContent = 'Some sensors unavailable';
+            } else {
+                dot.classList.add('disconnected');
+                text.textContent = 'Connection lost';
+            }
+        }
+
+        function getAirQualityStatus(value) {
+            if (value <= 1000) return { label: 'Good', class: 'good' };
+            if (value <= 1400) return { label: 'Warning', class: 'warning' };
+            return { label: 'Critical', class: 'critical' };
+        }
+
+        function updateSensorCard(sensorType, data) {
+            const card = document.querySelector(`[data-sensor="${sensorType}"]`);
+            if (!card) return;
+
+            const valueEl = card.querySelector('.value-num');
+            const unitEl = card.querySelector('.stat-unit');
+            const trendEl = card.querySelector('.stat-trend');
+            const statusEl = card.querySelector('.air-status');
+
+            if (data.available) {
+                valueEl.textContent = data.value;
+                if (data.unit) unitEl.textContent = data.unit;
+
+                // Handle air quality status
+                if (sensorType === 'air_quality' && statusEl) {
+                    const status = getAirQualityStatus(parseFloat(data.value));
+                    statusEl.textContent = status.label;
+                    statusEl.className = 'air-status ' + status.class;
+                } else if (data.last_updated && trendEl) {
+                    const updated = new Date(data.last_updated);
+                    const diffMins = Math.floor((new Date() - updated) / 60000);
+                    if (diffMins < 1) {
+                        trendEl.textContent = 'Just updated';
+                    } else if (diffMins < 60) {
+                        trendEl.textContent = `Updated ${diffMins}m ago`;
+                    } else {
+                        trendEl.textContent = `Updated ${Math.floor(diffMins / 60)}h ago`;
+                    }
+                }
+            } else {
+                valueEl.textContent = '--';
+                if (sensorType === 'air_quality' && statusEl) {
+                    statusEl.textContent = 'Unavailable';
+                    statusEl.className = 'air-status';
+                } else if (trendEl) {
+                    trendEl.textContent = 'Unavailable';
+                }
+            }
+        }
+
+        async function fetchSensorData() {
+            document.querySelectorAll('.stat-card').forEach(card => card.classList.add('updating'));
+
+            try {
+                const response = await fetch('/api/sensors');
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                const data = await response.json();
+
+                if (data.sensors) {
+                    updateSensorCard('air_quality', data.sensors.air_quality);
+                    updateSensorCard('temperature_inside', data.sensors.temperature_inside);
+                    updateSensorCard('humidity_inside', data.sensors.humidity_inside);
+                    updateSensorCard('temperature_outside', data.sensors.temperature_outside);
+                    updateSensorCard('humidity_outside', data.sensors.humidity_outside);
+                    updateSensorCard('solar', data.sensors.solar);
+                    updateSensorCard('electricity', data.sensors.electricity);
+                }
+                updateStatus(data.status);
+            } catch (error) {
+                console.error('Failed to fetch sensor data:', error);
+                updateStatus('disconnected');
+            } finally {
+                document.querySelectorAll('.stat-card').forEach(card => card.classList.remove('updating'));
+            }
+        }
+
+        updateTime();
+        setInterval(updateTime, 1000);
+        fetchSensorData();
+        setInterval(fetchSensorData, REFRESH_INTERVAL);
+    </script>
+</body>
+</html>

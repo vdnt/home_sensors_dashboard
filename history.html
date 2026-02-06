@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home — Sensor History</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant:wght@300;400;500&family=Outfit:wght@300;400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #FAF9F7;
+            --bg-secondary: #F3F1ED;
+            --bg-tertiary: #ECEAE5;
+            --text-primary: #1A1A1A;
+            --text-secondary: #6B6B6B;
+            --text-tertiary: #9A9A9A;
+            --accent-warm: #C4A574;
+            --accent-sage: #8FA684;
+            --accent-sky: #7A9BB8;
+            --accent-coral: #C08B7C;
+            --border: rgba(26, 26, 26, 0.08);
+            --shadow: rgba(0, 0, 0, 0.06);
+            --graph-line: #1A1A1A;
+            --graph-fill: rgba(26, 26, 26, 0.05);
+            --font-display: 'Cormorant', serif;
+            --font-body: 'Outfit', sans-serif;
+        }
+
+        [data-theme="dark"] {
+            --bg-primary: #1A1A1A;
+            --bg-secondary: #141414;
+            --bg-tertiary: #222222;
+            --text-primary: #F0F0F0;
+            --text-secondary: #A0A0A0;
+            --text-tertiary: #6B6B6B;
+            --accent-warm: #D4B584;
+            --accent-sage: #9FB694;
+            --accent-sky: #8AABC8;
+            --accent-coral: #D09B8C;
+            --border: rgba(255, 255, 255, 0.08);
+            --shadow: rgba(0, 0, 0, 0.3);
+            --graph-line: #F0F0F0;
+            --graph-fill: rgba(240, 240, 240, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            height: 100%;
+        }
+
+        body {
+            min-height: 100%;
+            font-family: var(--font-body);
+            background-color: var(--bg-secondary);
+            color: var(--text-primary);
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            pointer-events: none;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+            z-index: 1000;
+        }
+
+        .container {
+            background-color: var(--bg-primary);
+            min-height: 100vh;
+            padding: 20px 20px;
+            transition: background-color 0.3s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-link {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background-color: var(--bg-tertiary);
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+        .back-link:hover {
+            background-color: var(--border);
+            color: var(--text-primary);
+        }
+
+        .back-link svg {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            fill: none;
+        }
+
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 300;
+            letter-spacing: 0.02em;
+        }
+
+        .time-range {
+            font-size: 0.6rem;
+            font-weight: 500;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .section {
+            margin-bottom: 16px;
+        }
+
+        .section:last-of-type {
+            margin-bottom: 0;
+        }
+
+        .section-header {
+            font-size: 0.5rem;
+            font-weight: 500;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+            margin-bottom: 8px;
+        }
+
+        .graphs-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .graph-card {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 12px;
+            transition: background-color 0.3s ease;
+        }
+
+        .graph-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+
+        .graph-title {
+            font-size: 0.55rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: var(--text-tertiary);
+        }
+
+        .graph-current {
+            text-align: right;
+        }
+
+        .graph-value {
+            font-family: var(--font-display);
+            font-size: 1.1rem;
+            font-weight: 300;
+            line-height: 1;
+        }
+
+        .graph-unit {
+            font-size: 0.45rem;
+            color: var(--text-secondary);
+            vertical-align: super;
+        }
+
+        .graph-container {
+            height: 50px;
+            position: relative;
+        }
+
+        .graph-svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .graph-bar {
+            fill: var(--graph-line);
+            opacity: 0.6;
+        }
+
+        .graph-bar:hover {
+            opacity: 1;
+        }
+
+        .graph-bar.negative {
+            fill: var(--accent-sky);
+            opacity: 0.7;
+        }
+
+        .graph-bar.negative:hover {
+            opacity: 1;
+        }
+
+        .zero-line {
+            stroke: var(--text-tertiary);
+            stroke-width: 0.5;
+            stroke-dasharray: 2, 2;
+        }
+
+        .graph-meta {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+        }
+
+        .graph-range {
+            font-size: 0.5rem;
+            color: var(--text-tertiary);
+        }
+
+        .graph-time-labels {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 4px;
+        }
+
+        .graph-time {
+            font-size: 0.5rem;
+            color: var(--text-tertiary);
+        }
+
+        .loading-state {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 50px;
+            color: var(--text-tertiary);
+            font-size: 0.6rem;
+        }
+
+        .no-data {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 50px;
+            color: var(--text-tertiary);
+            font-size: 0.55rem;
+            font-style: italic;
+        }
+
+        footer {
+            padding-top: 16px;
+            margin-top: 20px;
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .footer-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.6rem;
+            color: var(--text-tertiary);
+        }
+
+        .status-dot {
+            width: 5px;
+            height: 5px;
+            background-color: var(--accent-sage);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .status-dot.loading {
+            background-color: var(--accent-warm);
+        }
+
+        .status-dot.error {
+            background-color: var(--accent-coral);
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Desktop: centered card layout */
+        @media (min-width: 581px) {
+            body {
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                padding: 20px;
+            }
+
+            .container {
+                min-height: auto;
+                max-height: 90vh;
+                overflow-y: auto;
+                border-radius: 16px;
+                box-shadow: 0 4px 24px var(--shadow);
+                padding: 28px 32px;
+                max-width: 600px;
+            }
+
+            header {
+                margin-bottom: 24px;
+            }
+
+            .header-left {
+                gap: 16px;
+            }
+
+            .logo {
+                font-size: 1.2rem;
+            }
+
+            .time-range {
+                font-size: 0.65rem;
+            }
+
+            .section {
+                margin-bottom: 20px;
+            }
+
+            .section-header {
+                font-size: 0.55rem;
+                margin-bottom: 12px;
+            }
+
+            .graphs-grid {
+                gap: 16px;
+            }
+
+            .graph-card {
+                padding: 16px;
+            }
+
+            .graph-header {
+                margin-bottom: 12px;
+            }
+
+            .graph-title {
+                font-size: 0.6rem;
+            }
+
+            .graph-value {
+                font-size: 1.2rem;
+            }
+
+            .graph-unit {
+                font-size: 0.5rem;
+            }
+
+            .graph-container,
+            .loading-state,
+            .no-data {
+                height: 60px;
+            }
+
+            .graph-range {
+                font-size: 0.55rem;
+            }
+
+            .graph-meta {
+                margin-top: 8px;
+            }
+
+            footer {
+                padding-top: 20px;
+                margin-top: 24px;
+            }
+
+            .footer-status {
+                font-size: 0.65rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-left">
+                <a href="/" class="back-link">
+                    <svg viewBox="0 0 24 24">
+                        <path d="M19 12H5M12 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                </a>
+                <div class="logo">history</div>
+            </div>
+            <div class="time-range">Today</div>
+        </header>
+
+        <div class="section">
+            <p class="section-header">Air</p>
+            <div class="graphs-grid" style="grid-template-columns: 1fr;">
+                <div class="graph-card" data-sensor="air_quality">
+                    <div class="graph-header">
+                        <div class="graph-title">CO₂</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">ppm</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Inside</p>
+            <div class="graphs-grid">
+                <div class="graph-card" data-sensor="temperature_inside">
+                    <div class="graph-header">
+                        <div class="graph-title">Temperature</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+
+                <div class="graph-card" data-sensor="humidity_inside">
+                    <div class="graph-header">
+                        <div class="graph-title">Humidity</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">%</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Outside</p>
+            <div class="graphs-grid">
+                <div class="graph-card" data-sensor="temperature_outside">
+                    <div class="graph-header">
+                        <div class="graph-title">Temperature</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">°C</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+
+                <div class="graph-card" data-sensor="humidity_outside">
+                    <div class="graph-header">
+                        <div class="graph-title">Humidity</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">%</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="section">
+            <p class="section-header">Energy</p>
+            <div class="graphs-grid">
+                <div class="graph-card" data-sensor="solar">
+                    <div class="graph-header">
+                        <div class="graph-title">Solar</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">kWh</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+
+                <div class="graph-card" data-sensor="electricity">
+                    <div class="graph-header">
+                        <div class="graph-title">Consumed</div>
+                        <div class="graph-current">
+                            <span class="graph-value">--</span><span class="graph-unit">kWh</span>
+                        </div>
+                    </div>
+                    <div class="graph-container">
+                        <div class="loading-state">Loading...</div>
+                    </div>
+                    <div class="graph-meta">
+                        <span class="graph-range range-min">--</span>
+                        <span class="graph-range range-max">--</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <div class="footer-status">
+                <span class="status-dot loading" id="status-dot"></span>
+                <span id="status-text">Loading history...</span>
+            </div>
+        </footer>
+    </div>
+
+    <script>
+        // Theme management
+        function setTheme(theme) {
+            document.documentElement.setAttribute('data-theme', theme);
+        }
+
+        // Initialize theme from localStorage
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        setTheme(savedTheme);
+
+        const unitMap = {
+            'air_quality': 'ppm',
+            'temperature_inside': '°C',
+            'humidity_inside': '%',
+            'temperature_outside': '°C',
+            'humidity_outside': '%',
+            'solar': 'kWh',
+            'electricity': 'kWh'
+        };
+
+        function createGraph(container, points) {
+            if (!points || points.length < 2) {
+                container.innerHTML = '<div class="no-data">No data available</div>';
+                return { min: null, max: null, current: null };
+            }
+
+            const values = points.map(p => p.value);
+            const min = Math.min(...values);
+            const max = Math.max(...values);
+            const current = values[values.length - 1];
+
+            const width = 100;
+            const height = 100;
+            const padding = 2;
+
+            // Resample to fixed number of bars for cleaner display
+            const maxBars = 48;
+            let sampledPoints = points;
+            if (points.length > maxBars) {
+                const step = points.length / maxBars;
+                sampledPoints = [];
+                for (let i = 0; i < maxBars; i++) {
+                    const idx = Math.floor(i * step);
+                    sampledPoints.push(points[idx]);
+                }
+            }
+
+            // Determine if we need diverging chart (has both positive and negative)
+            const hasNegative = min < 0;
+            const hasPositive = max > 0;
+            const isDiverging = hasNegative && hasPositive;
+
+            // Calculate zero line position and scales
+            let zeroY, scalePositive, scaleNegative;
+
+            if (isDiverging) {
+                const totalRange = max - min;
+                const positiveRatio = max / totalRange;
+                zeroY = padding + (1 - positiveRatio) * (height - padding * 2);
+                scalePositive = (zeroY - padding) / max;
+                scaleNegative = (height - padding - zeroY) / Math.abs(min);
+            } else if (hasNegative) {
+                zeroY = padding;
+                scaleNegative = (height - padding * 2) / Math.abs(min);
+                scalePositive = 0;
+            } else {
+                // All positive - use traditional scaling with padding
+                const range = max - min || 1;
+                const paddedMin = min - range * 0.1;
+                const paddedMax = max + range * 0.1;
+                zeroY = height - padding;
+                scalePositive = (height - padding * 2) / (paddedMax - paddedMin);
+                scaleNegative = 0;
+            }
+
+            const barWidth = (width - padding * 2) / sampledPoints.length;
+            const gap = barWidth * 0.2;
+
+            // Create bars
+            const bars = sampledPoints.map((point, index) => {
+                const x = padding + index * barWidth + gap / 2;
+                const w = barWidth - gap;
+                const time = new Date(point.timestamp).toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: false });
+                let y, h, negClass;
+
+                if (isDiverging || hasNegative) {
+                    // Diverging or all-negative chart
+                    if (point.value >= 0) {
+                        h = point.value * scalePositive;
+                        y = zeroY - h;
+                        negClass = '';
+                    } else {
+                        h = Math.abs(point.value) * scaleNegative;
+                        y = zeroY;
+                        negClass = ' negative';
+                    }
+                } else {
+                    // All positive - traditional chart
+                    const range = max - min || 1;
+                    const paddedMin = min - range * 0.1;
+                    h = (point.value - paddedMin) * scalePositive;
+                    y = height - padding - h;
+                    negClass = '';
+                }
+
+                return `<rect class="graph-bar${negClass}" x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${Math.max(h, 0.5).toFixed(2)}" rx="1"><title>${point.value.toFixed(1)} at ${time}</title></rect>`;
+            }).join('');
+
+            // Zero line for diverging charts
+            const zeroLine = isDiverging
+                ? `<line class="zero-line" x1="${padding}" y1="${zeroY.toFixed(2)}" x2="${width - padding}" y2="${zeroY.toFixed(2)}" />`
+                : '';
+
+            container.innerHTML = `
+                <svg class="graph-svg" viewBox="0 0 ${width} ${height}" preserveAspectRatio="none">
+                    ${zeroLine}
+                    ${bars}
+                </svg>
+            `;
+
+            return {
+                min: min.toFixed(1),
+                max: max.toFixed(1),
+                current: current.toFixed(1)
+            };
+        }
+
+        function updateGraphCard(sensorType, data) {
+            const card = document.querySelector(`[data-sensor="${sensorType}"]`);
+            if (!card) return;
+
+            const container = card.querySelector('.graph-container');
+            const valueEl = card.querySelector('.graph-value');
+            const minEl = card.querySelector('.range-min');
+            const maxEl = card.querySelector('.range-max');
+
+            if (data.available && data.points.length > 0) {
+                const stats = createGraph(container, data.points);
+                if (stats.current !== null) {
+                    valueEl.textContent = stats.current;
+                    minEl.textContent = `Min: ${stats.min}`;
+                    maxEl.textContent = `Max: ${stats.max}`;
+                }
+            } else {
+                container.innerHTML = '<div class="no-data">No data available</div>';
+                valueEl.textContent = '--';
+                minEl.textContent = '--';
+                maxEl.textContent = '--';
+            }
+        }
+
+        function updateStatus(status, message) {
+            const dot = document.getElementById('status-dot');
+            const text = document.getElementById('status-text');
+
+            dot.classList.remove('loading', 'error');
+
+            if (status === 'loading') {
+                dot.classList.add('loading');
+            } else if (status === 'error') {
+                dot.classList.add('error');
+            }
+
+            text.textContent = message;
+        }
+
+        async function fetchHistory() {
+            updateStatus('loading', 'Loading history...');
+
+            try {
+                const response = await fetch('/api/history');
+                if (!response.ok) throw new Error(`HTTP error: ${response.status}`);
+                const data = await response.json();
+
+                if (data.history) {
+                    updateGraphCard('air_quality', data.history.air_quality);
+                    updateGraphCard('temperature_inside', data.history.temperature_inside);
+                    updateGraphCard('humidity_inside', data.history.humidity_inside);
+                    updateGraphCard('temperature_outside', data.history.temperature_outside);
+                    updateGraphCard('humidity_outside', data.history.humidity_outside);
+                    updateGraphCard('solar', data.history.solar);
+                    updateGraphCard('electricity', data.history.electricity);
+                }
+
+                const hasData = Object.values(data.history).some(h => h.available);
+                if (hasData) {
+                    updateStatus('ok', 'History loaded');
+                } else {
+                    updateStatus('error', 'No history data available');
+                }
+
+            } catch (error) {
+                console.error('Failed to fetch history:', error);
+                updateStatus('error', 'Failed to load history');
+
+                // Show error state on all cards
+                document.querySelectorAll('.graph-container').forEach(container => {
+                    container.innerHTML = '<div class="no-data">Failed to load</div>';
+                });
+            }
+        }
+
+        // Load history on page load
+        fetchHistory();
+    </script>
+</body>
+</html>

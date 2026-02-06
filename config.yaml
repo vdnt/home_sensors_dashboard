@@ -1,0 +1,34 @@
+name: "Home Sensors Dashboard"
+description: "Minimal dashboard for home sensor data"
+version: "1.1.1"
+slug: "home_sensors_dashboard"
+init: false
+homeassistant_api: true
+arch:
+  - amd64
+  - aarch64
+  - armv7
+ports:
+  8000/tcp: 8000
+ports_description:
+  8000/tcp: "Web interface"
+options:
+  temperature_inside: "sensor.temperature_inside"
+  humidity_inside: "sensor.humidity_inside"
+  temperature_outside: "sensor.temperature_outside"
+  humidity_outside: "sensor.humidity_outside"
+  solar: "sensor.solar_power"
+  electricity: "sensor.electricity_consumption"
+  air_quality: "sensor.air_quality_co2"
+schema:
+  temperature_inside: str
+  humidity_inside: str
+  temperature_outside: str
+  humidity_outside: str
+  solar: str
+  electricity: str
+  air_quality: str
+ingress: true
+ingress_port: 8000
+panel_icon: "mdi:home-thermometer"
+panel_title: "Sensors"
