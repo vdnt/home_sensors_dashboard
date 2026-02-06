@@ -2,6 +2,10 @@
 
 Minimal Home Assistant add-on that serves a web dashboard for live and same-day historical home sensor data.
 
+<img width="1470" height="919" alt="Screenshot 2026-02-06 at 14 49 47" src="https://github.com/user-attachments/assets/ecd742e0-d2a9-4784-8561-1d8295f05e09" /><img width="1470" height="919" alt="Screenshot 2026-02-06 at 14 50 04" src="https://github.com/user-attachments/assets/08dd5772-6a67-4df2-85de-f10849126cd4" />
+
+
+
 ## What this project does
 
 This service runs a Flask app on port `8000` and reads sensor states from the Home Assistant API.
